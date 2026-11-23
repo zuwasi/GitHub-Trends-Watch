@@ -96,10 +96,14 @@ def run_agent(config, repos):
             cmd,
             capture_output=True,
             text=True,
+            # Agents print UTF-8 (emoji, arrows). Without an explicit encoding Windows decodes with
+            # cp1252, the reader thread dies on bytes like 0x8D, and stdout silently becomes None.
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
             check=False,
         )
-        output = result.stdout.strip()
+        output = (result.stdout or "").strip()
         if not output and result.stderr:
             # Some agents output to stderr in some modes
             output = result.stderr.strip()
